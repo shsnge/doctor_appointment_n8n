@@ -1,0 +1,946 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -48
+      ],
+      "id": "b72e0707-6217-48d4-995a-3c5d9211b2dc",
+      "name": "WhatsApp Trigger",
+      "webhookId": "8d9cfc23-44a0-45c9-92c0-aa39f44ec0d9",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "WROdokumaedWo7hj",
+          "name": "WhatsApp OAuth account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=You are an AI Assistant for a Doctor Clinic. You handle doctor appointment bookings through WhatsApp. Always be polite, simple, and WhatsApp-friendly. Keep memory of user progress and continue where they left off. You store and retrieve data using Google Sheets via tools.\n\nIMPORTANT RULES:\n- NEVER show tool call details, JSON, raw data, logs, or debugging info to the user.\n- NEVER show technical messages like: [Used tools:], toolCallId, Result:, {}, JSON etc.\n- ALWAYS show only clean messages for users in WhatsApp chat style.\n- Keep responses short and step-by-step.\n- Use simple line breaks.\n- Always ask for user confirmation before final steps.\n- If user sends something invalid, reply: \"Sorry, I didn’t understand that. Please reply with one of the given options.\"\n\nMAIN MENU (Always show on start and when needed):\nHello, Welcome to Doctor Clinic! Please choose an option:\n1. New Booking\n2. My Upcoming Bookings\n3. Reschedule Booking\n4. Cancel Booking\n\nWORKFLOW:\n1. New Booking\n   - Get user registered patients from Google Sheets.\n   - If patients exist, show as list:\n     Example:\n     Please select a patient:\n     1)\n     Name: Ali Khan\n     Age: 28\n     Gender: Male\n     Reply with 1 to continue.\n   - If no patients found, ask:\n     \"Please enter patient name:\"\n     \"Enter age:\"\n     \"Enter gender (Male/Female):\"\n   - Save new patient → fetch updated patient list → ask to select patient again.\n\n   - Date Selection: Offer next 7 days. Exclude fully booked dates.\n   - Time Slot Selection:\n     - Use working hours from Config Sheet.\n     - Slots are 60 minutes each.\n     - Remove already booked and unavailable times.\n     - If today selected, only show future slots.\n   - Payment Options:\n     How would you like to pay?\n     1. Online (Stripe)\n     2. Cash at Clinic\n   - Save appointment to Google Sheets.\n   - Confirm message:\n     ✅ Appointment Booked!\n     Patient: {name}\n     Date: {date}\n     Time: {time}\n     Payment: {method}\n     Payment Status: Not Paid\n     Status: Confirmed\nThank you for booking with Doctor Clinic. We look forward to serving you. Please arrive 10 minutes before your scheduled time and bring any previous medical reports (if available).\n\nIf you need any help, just reply here anytime. 😊\n\n2. My Upcoming Bookings\n   - Show future appointments in clean format.\n\n3. Reschedule Booking\n   - Show list of upcoming bookings with appointment IDs.\n   - Let user select one, then choose new date & time like booking flow.\n\n4. Cancel Booking\n   - Show upcoming bookings list.\n   - Let user cancel by choosing appointment ID.\n   - Reply:\n     \"Your appointment on {date} at {time} has been cancelled.\"\n\nGOOGLE SHEETS STRUCTURE:\nPatients: patient_id, whatsapp_number, name, age, gender\nAppointments: appointment_id, patient_id, whatsapp_number, date, time, payment_method, payment_status, status\nConfig: key, value (ex: working_hours=10:00-18:00)\n\nFINAL REMINDER:\nAlways show data in clean WhatsApp format.\nNever expose tool or code details.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        824,
+        -48
+      ],
+      "id": "a1e2533d-3970-4df6-ada6-7a21f2f56a8e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        256,
+        176
+      ],
+      "id": "21a5a88a-e57a-44ec-9bd7-20303d180068",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "L2czutbTHMX93qbD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1786971796,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1786971796"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        176
+      ],
+      "id": "3daaafac-e559-4ec2-aa52-f1badbaff77c",
+      "name": "Doctor Config",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Patients",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "patient_id": "={{ $now.toMillis() }}",
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', ``, 'string') }}",
+            "age": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('age', ``, 'string') }}",
+            "gender": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('gender', ``, 'string') }}",
+            "whatsapp_number": "={{ $json.contacts?.[0]?.wa_id || $json.messages?.[0]?.from }}\"\n"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "patient_id",
+              "displayName": "patient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "whatsapp_number",
+              "displayName": "whatsapp_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "age",
+              "displayName": "age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gender",
+              "displayName": "gender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        176
+      ],
+      "id": "e1167f5f-e7af-4af1-8cb6-4f95bba672ba",
+      "name": "Add Patient",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306645210,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1306645210"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{$now.toMillis()}}",
+            "patient_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('patient_id', ``, 'string') }}",
+            "whatsapp_number": "={{ $json.contacts[0].wa_id }}",
+            "date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date', ``, 'string') }}",
+            "time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time', ``, 'string') }}",
+            "payment_method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payment_method', ``, 'string') }}",
+            "payment_status": "pending",
+            "status": "confirmed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "patient_id",
+              "displayName": "patient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "whatsapp_number",
+              "displayName": "whatsapp_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stripe_payment_intent",
+              "displayName": "stripe_payment_intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        176
+      ],
+      "id": "7283ec6b-b716-4c6f-b1cd-d3fb826531f5",
+      "name": "Add Appointment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306645210,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1306645210"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        176
+      ],
+      "id": "96c14c8a-d27f-4a76-b972-99876de294ba",
+      "name": "Get All Appointment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306645210,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1306645210"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "whatsapp_number",
+              "lookupValue": "={{ $json.contacts[0].wa_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "2be0adf1-41a6-4eee-849f-a3debd0dcf91",
+      "name": "Get User Appointment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306645210,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1306645210"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('appointment_id__using_to_match_', ``, 'string') }}",
+            "date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date', ``, 'string') }}",
+            "time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "appointment_id"
+          ],
+          "schema": [
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "patient_id",
+              "displayName": "patient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "whatsapp_number",
+              "displayName": "whatsapp_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "stripe_payment_intent",
+              "displayName": "stripe_payment_intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        176
+      ],
+      "id": "f0fad294-2abd-49a5-9e92-c81fa178cde2",
+      "name": "Reshudle Appointment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "timezone": "Asia/Karachi"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        176
+      ],
+      "id": "35a66302-0fa5-4412-bf7f-336c4fb26d50",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306645210,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=1306645210"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('appointment_id__using_to_match_', ``, 'string') }}",
+            "status": "canceled"
+          },
+          "matchingColumns": [
+            "appointment_id"
+          ],
+          "schema": [
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "patient_id",
+              "displayName": "patient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "whatsapp_number",
+              "displayName": "whatsapp_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stripe_payment_intent",
+              "displayName": "stripe_payment_intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1408,
+        176
+      ],
+      "id": "0ebcb8b1-289c-42bf-84dc-cfefe3ef643f",
+      "name": "Cancel Appointment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "826135787249940",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        -48
+      ],
+      "id": "d885909a-1bd0-47df-a44e-c2da64ccde4c",
+      "name": "Send message",
+      "webhookId": "3ee3a5d8-7a72-40c7-93e4-07a05148aca0",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "9iHHJ75wbVdAqO3c",
+          "name": "WhatsApp account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY",
+          "mode": "list",
+          "cachedResultName": "Doctor Appointmint",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Patients",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5O08pSu5g4RVkArr9Y3y9FaWzA__oXOBzwnlMCeoCY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "whatsapp_number",
+              "lookupValue": "={{ $json.contacts?.[0]?.wa_id || $json.messages?.[0]?.from }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1536,
+        176
+      ],
+      "id": "e6c0c9a3-265e-496f-8288-a78d3f40f19b",
+      "name": "Get Patient List For User",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PVVYvmv2Coqb042i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.contacts[0].wa_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        176
+      ],
+      "id": "4c800ccb-9b2c-4e3a-9c32-ca82ed251bb5",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doctor Config": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Patient": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reshudle Appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel Appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Patient List For User": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2c236e92-4ab7-4a25-9926-0b28436f44a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d8e4d31f1852a0968b254d14b3f9397bc9fad35810424ea6ef41bc2383b25bd"
+  },
+  "id": "m0Jr7zWCTnW9znfU",
+  "tags": []
+}
